@@ -1,6 +1,7 @@
 'use strict';
 // 오프라인용 캐시. 같은 사이트의 앱 파일만 저장하고, 외부 요청은 다루지 않음.
-var CACHE = 'kirok-v5';
+// 같은 계정의 다른 앱(semsem 등) 캐시를 지우지 않도록 kirok- 캐시만 정리함.
+var CACHE = 'kirok-v6';
 var FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -10,7 +11,7 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.filter(function (k) { return k.indexOf('kirok-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
